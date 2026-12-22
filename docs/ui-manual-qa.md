@@ -39,7 +39,7 @@ The automated offline demo matrix for this phase covers `/`, auth routes, and `/
 - [ ] Theme selection and text size have a visible selected state and are keyboard-operable in both header and Settings.
 - [ ] Inter sans-serif, 18px default text, sentence-case labels, and no text smaller than 16px at Small size. Confirm the four sizes are 16px, 18px, 20px, and 22px.
 - [ ] Standard borders remain 1px; High contrast uses 2px outlines and 3px offset focus rings. Links are underlined in High contrast.
-- [ ] Primary buttons use the subtle green gradient; no section or container uses a decorative gradient. Eyebrow labels use uppercase monospace styling.
+- [ ] Primary buttons are solid green; nothing uses a decorative gradient. There are no uppercase eyebrow labels.
 - [ ] Check every theme at 200% browser zoom; no clipped controls, hidden copy, or horizontal page scrolling.
 - [ ] Check each experience at 360px, 768px, and desktop widths through 1440px; repeat across all four themes and four text sizes.
 - [ ] Check with reduced motion enabled in system settings and with Hale’s Reduce motion control.
@@ -57,7 +57,7 @@ The automated offline demo matrix for this phase covers `/`, auth routes, and `/
 - [ ] Active recording shows icon, “Recording” text, timer, screen-reader announcement, and a large Stop recording button.
 - [ ] Switching routes while recording retains the compact patient-shell recorder and the existing family-view leave confirmation.
 - [ ] Patient timeline shows only existing upcoming reminders; no completion or missed state is invented.
-- [ ] Ask Hale has no welcome prompts, suggested questions, online-answer toggle, or chat disclaimer; live answers use OpenRouter by default and demo answers remain local.
+- [ ] Ask Hale has no welcome prompts, online-answer toggle, or chat disclaimer; an empty patient chat offers three suggested questions; live answers use OpenRouter by default and demo answers remain local.
 - [ ] Ask answers and calendar recaps retain source links to the original transcript.
 - [ ] Conversation audio playback, timestamp seeking, retry behavior, and transcript speaker attribution work.
 - [ ] Delete conversation still opens a confirmation dialog; cancel and confirm both work.

@@ -45,18 +45,16 @@ High contrast defaults to the light scheme. A Light/Dark scheme selector appears
 
 High-contrast themes use 2px solid borders, underlined links, 3px offset focus rings, no shadows or animation, and full-opacity disabled text. Standard light borders are intentionally subtle, so status and selection are also conveyed with labels, icons, and surface changes.
 
-## Family editorial text and button tokens
+## Tokens added in the interface refresh
 
-The family web uses color mixes of the existing palette to soften copy and keep small accent labels above AA; these do not introduce new hues.
+These replace the earlier family-only color mixes and button gradient. Buttons are solid.
 
-| Theme | Derived muted copy | Copy ratio on background / surface | Derived accent ink | Ink ratio on background / surface |
-|---|---|---:|---|---:|
-| Light | `#527261` | 5.10:1 / 4.66:1 | `#437154` | 5.39:1 / 4.92:1 |
-| Dark | `#B6BFB9` | 9.89:1 / 8.26:1 | `#ADCCB7` | 10.74:1 / 8.97:1 |
-| High contrast light | `#383838` | 11.73:1 / 11.73:1 | `#001C0E` | 17.91:1 / 17.91:1 |
-| High contrast dark | `#C7C7C7` | 12.42:1 / 12.42:1 | `#CFF7DB` | 17.98:1 / 17.98:1 |
-
-Family primary button gradient endpoints use accent-to-Forest mixes and retain AA contrast: white on `#437154` / `#406E51` is 5.63:1 / 5.89:1 in Light; dark Forest `#0E1411` on `#ADCCB7` / `#B2D0BC` is 10.74:1 / 11.22:1 in Dark. High-contrast buttons stay solid, with 17.91:1 or better label contrast.
+| Theme | Muted on background / secondary | Accent ink on background / secondary | Danger on surface | Label on danger | Control border on surface |
+|---|---:|---:|---:|---:|---:|
+| Light | 6.36:1 / 5.80:1 | 5.31:1 / 4.84:1 | 7.10:1 | 7.10:1 | 3.54:1 |
+| Dark | 8.51:1 / 7.11:1 | 10.24:1 / 8.55:1 | 10.09:1 | 10.94:1 | 4.34:1 |
+| High contrast light | 21.00:1 / 21.00:1 | 14.11:1 / 14.11:1 | 9.77:1 | 9.77:1 | 21.00:1 |
+| High contrast dark | 21.00:1 / 21.00:1 | 15.87:1 / 15.87:1 | 21.00:1 | 21.00:1 | 21.00:1 |
 
 ## Verification note
 

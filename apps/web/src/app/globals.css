@@ -221,7 +221,7 @@ svg.lucide { width: 1.25rem; height: 1.25rem; stroke-width: 1.9; }
 .intro-description { max-width: 62ch; margin-top: .4rem; color: var(--muted); }
 .intro-description strong { color: var(--text); font-weight: 600; }
 
-.section-heading:has(> .text-link) { flex-wrap: nowrap; }
+.section-heading:has(> .text-link) > :first-child { flex: 1 1 min-content; }
 .section-heading > .text-link { white-space: nowrap; }
 .section-heading { display: flex; flex-wrap: wrap; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; }
 
@@ -702,8 +702,7 @@ a:hover > .row-chevron, button:hover > .row-chevron { transform: translateX(3px)
   .page-intro { padding-block: 1.25rem 1rem; }
   .people-explainer { grid-template-columns: minmax(0, 1fr); }
   .filter-bar > select { flex: 1 1 8rem; }
-  .care-tabs { display: grid; grid-template-columns: repeat(3, auto); }
-  .care-tabs > button { flex-direction: column; justify-content: flex-start; gap: .25rem; padding: .6rem .35rem; line-height: 1.25; }
+  .care-tabs > button { flex: 1 1 min-content; flex-direction: column; justify-content: flex-start; gap: .25rem; padding: .6rem .35rem; line-height: 1.25; }
   .patient-app .care-tabs > button { justify-content: center; text-align: center; }
   .voice-profile-row, .medication-import-fields { grid-template-columns: minmax(0, 1fr); }
 }
