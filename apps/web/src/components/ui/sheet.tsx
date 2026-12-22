@@ -12,10 +12,10 @@ export const SheetClose = DialogPrimitive.Close;
 
 export const SheetContent = forwardRef<ElementRef<typeof DialogPrimitive.Content>, ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { side?: "top" | "bottom" }>(function SheetContent({ className, children, side = "bottom", ...props }, ref) {
   return <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
+    <DialogPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-black/45" />
     <DialogPrimitive.Content ref={ref} data-slot="sheet-content" className={cn(
       "fixed z-50 max-h-[88dvh] w-full overflow-y-auto border border-border bg-surface p-5 text-text shadow-soft focus:outline-none",
-      side === "bottom" ? "inset-x-0 bottom-0 rounded-t-2xl" : "inset-x-0 top-0 rounded-b-2xl",
+      side === "bottom" ? "inset-x-0 bottom-0 rounded-t-card" : "inset-x-0 top-0 rounded-b-card",
       className,
     )} {...props}>
       <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />

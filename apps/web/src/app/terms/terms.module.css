@@ -18,22 +18,21 @@
   gap: clamp(1.4rem, 3vw, 2rem);
   max-width: 52rem;
   margin: 1.5rem auto 0;
-  border: 1px solid var(--family-hairline);
-  border-radius: var(--family-radius-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   padding: clamp(1.25rem, 4vw, 3rem);
   background: var(--surface);
-  box-shadow: var(--family-shadow-card);
 }
 
 .header {
   display: grid;
   gap: .75rem;
-  border-bottom: 1px solid var(--family-hairline);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 1.5rem;
 }
 
 .header h1 {
-  font-family: var(--family-serif);
+  font-family: var(--font-serif);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 400;
   line-height: 1.12;
@@ -41,7 +40,7 @@
 
 .effectiveDate {
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 
@@ -75,7 +74,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem 1.25rem;
-  border-top: 1px solid var(--family-hairline);
+  border-top: 1px solid var(--border);
   margin-top: .5rem;
   padding-top: 1.25rem;
 }
@@ -83,7 +82,7 @@
 .footer > p {
   width: 100%;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--text-small);
 }
 
 .footer > a {
@@ -99,7 +98,6 @@
 
 :global(html[data-theme^="high-contrast"]) .document {
   border-width: 2px;
-  box-shadow: none;
 }
 
 @media (max-width: 480px) {
@@ -109,7 +107,7 @@
 
   .document {
     gap: 1.25rem;
-    border-radius: var(--family-radius-control);
+    border-radius: var(--radius-control);
     padding: 1rem;
   }
 }

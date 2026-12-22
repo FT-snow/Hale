@@ -123,7 +123,7 @@ function Onboarding({ onCreated }: { onCreated: () => void }) {
 }
 
 export function Gate({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
-  return <main className="gate"><Link className="wordmark" href="/"><Leaf size={24} />hale.</Link><p className="eyebrow">Your memories, always within reach.</p><h1>{title}</h1>{description && <p className="gate-description">{description}</p>}{children}</main>;
+  return <main className="gate"><Link className="wordmark" href="/"><Leaf aria-hidden />hale.</Link><h1>{title}</h1>{description && <p className="gate-description">{description}</p>}{children}</main>;
 }
 
 function configuredLiveApp() {

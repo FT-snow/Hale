@@ -12,7 +12,7 @@ export const TabsList = forwardRef<ElementRef<typeof TabsPrimitive.List>, Compon
 TabsList.displayName = "TabsList";
 
 export const TabsTrigger = forwardRef<ElementRef<typeof TabsPrimitive.Trigger>, ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>>(function TabsTrigger({ className, ...props }, ref) {
-  return <TabsPrimitive.Trigger ref={ref} className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-3 py-2 text-base font-semibold text-text transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-surface-2 data-[state=active]:text-primary", className)} {...props} />;
+  return <TabsPrimitive.Trigger ref={ref} className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-3 py-2 text-base font-semibold text-text transition-colors hover:bg-surface-2 data-[state=active]:bg-surface-2 data-[state=active]:text-primary", className)} {...props} />;
 });
 TabsTrigger.displayName = "TabsTrigger";
 

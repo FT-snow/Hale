@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Banknote, Check, FlaskConical, Link2, Receipt, Share2, ShieldCheck, Unlink } from "lucide-react";
+import { ArrowRight, Check, FlaskConical, Link2, Share2, ShieldCheck, Unlink } from "lucide-react";
+import { dateLabel, isLocalDate } from "@hale/contracts/time";
 import { apiPath, apiRequest, useApiQuery } from "@/lib/api-client";
 import { useWorkspace } from "./providers";
 import { EmptyState, PrivacyNote } from "./ui";
@@ -55,10 +56,13 @@ function money(amount: number, currency: string) {
   catch { return `${currency} ${amount.toFixed(2)}`; }
 }
 
+function costDate(value: string) {
+  return isLocalDate(value) ? dateLabel(value, { weekday: undefined, month: "short", day: "numeric", year: "numeric" }) : value;
+}
+
 function CostRow({ item, action }: { item: NessieCost; action?: React.ReactNode }) {
   return <article className="nessie-cost-row">
-    <span className="feature-icon"><Receipt size={19} /></span>
-    <div className="nessie-cost-description"><strong>{item.label}</strong><span>{item.merchant} · {item.date} · {item.status}</span></div>
+    <div className="nessie-cost-description"><strong>{item.label}</strong><span>{item.merchant}</span><span>{costDate(item.date)}, {item.status}</span></div>
     <strong className="nessie-cost-amount">{money(item.amount, item.currency)}</strong>
     {action && <div className="nessie-cost-action">{action}</div>}
   </article>;
@@ -82,20 +86,20 @@ function NessieDemoCosts({ patient }: { patient: boolean }) {
   const visibleCosts = patient ? DEMO_COSTS.filter((item) => DEMO_SHARED_COST_IDS.has(item.id)) : DEMO_COSTS;
   const paidThisWeek = DEMO_COSTS.filter((item) => item.type === "purchase" && item.status === "posted").reduce((total, item) => total + item.amount, 0);
   const upcomingTotal = DEMO_COSTS.filter((item) => item.type === "bill" && item.status === "upcoming").reduce((total, item) => total + item.amount, 0);
-  return <section className="nessie-panel">
-    <div className="care-section-heading"><span className="feature-icon"><Banknote size={22} /></span><div><h2>{patient ? "Shared care costs." : "Care costs, together."}</h2><p>{patient ? "Family-shared expenses and upcoming bills." : "Account balance, recent transactions, and upcoming bills."}</p></div><span className="neutral-pill"></span></div>
+  return <section className="panel nessie-panel">
+    <div className="nessie-heading"><div><h2>{patient ? "Shared care costs" : "Care costs"}</h2><p>{patient ? "Family-shared expenses and upcoming bills." : "Account balance, recent transactions, and upcoming bills."}</p></div><span className="neutral-pill">Fictional demo</span></div>
     {!patient && <>
-      <div className="nessie-balance-card"><div><span className="eyebrow"></span><strong>{DEMO_ACCOUNT.nickname}</strong><span>{DEMO_ACCOUNT.type} · ending {DEMO_ACCOUNT.suffix}</span></div><div className="nessie-balance"><span className="eyebrow">Available balance</span><strong>{money(DEMO_ACCOUNT.balance, "USD")}</strong></div></div>
-      <div className="nessie-demo-metrics"><div><span className="eyebrow">Purchases this week</span><strong>{money(paidThisWeek, "USD")}</strong></div><div><span className="eyebrow">Upcoming bills</span><strong>{money(upcomingTotal, "USD")}</strong></div><div><span className="eyebrow">Recent activity</span><strong>{DEMO_COSTS.length}</strong></div></div>
+      <div className="nessie-balance-card"><div><strong>{DEMO_ACCOUNT.nickname}</strong><span>{DEMO_ACCOUNT.type} · ending {DEMO_ACCOUNT.suffix}</span></div><div className="nessie-balance"><span>Available balance</span><strong>{money(DEMO_ACCOUNT.balance, "USD")}</strong></div></div>
+      <div className="nessie-demo-metrics"><div><span>Purchases this week</span><strong>{money(paidThisWeek, "USD")}</strong></div><div><span>Upcoming bills</span><strong>{money(upcomingTotal, "USD")}</strong></div><div><span>Recent activity</span><strong>{DEMO_COSTS.length}</strong></div></div>
     </>}
-    <p className="eyebrow nessie-subheading">{patient ? "Shared demo expenses" : "Recent transactions & upcoming bills"}</p>
+    <h3>{patient ? "Shared demo expenses" : "Recent transactions & upcoming bills"}</h3>
     <div className="nessie-cost-list">{visibleCosts.map((item) => <CostRow item={item} key={item.id} />)}</div>
   </section>;
 }
 
 function PatientSharedCosts({ data }: { data: SharedLedger }) {
-  return <section className="nessie-panel">
-    <div className="care-section-heading"><span className="feature-icon"><Banknote size={22} /></span><div><h2>Shared care costs.</h2><p>Only expenses a member chose to share with this patient space.</p></div><span className="neutral-pill">Nessie sandbox</span></div>
+  return <section className="panel nessie-panel">
+    <div className="nessie-heading"><div><h2>Shared care costs</h2><p>Only expenses a member chose to share with this patient space.</p></div><span className="neutral-pill">Nessie sandbox</span></div>
     {!data.configured && <div className="info-strip"><ShieldCheck size={17} /><p>The Nessie sandbox is not configured yet. Shared costs will appear here when a member connects an account and chooses to share an item.</p></div>}
     {data.items.length ? <div className="nessie-cost-list">{data.items.map((item) => <CostRow key={`${item.type}-${item.id}`} item={item} />)}</div>
       : <EmptyState title="No care costs have been shared." description="A family member can choose specific Nessie sandbox bills or purchases to share here." />}
@@ -191,8 +195,8 @@ function FamilyCareCosts({ data, patientId, onRefresh }: { data: FamilyLedger; p
 
   const allCosts = [...(data.bills ?? []), ...(data.purchases ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   const transferByShare = new Map((data.transferEvents ?? []).map((transfer) => [transfer.shareId, transfer]));
-  return <section className="nessie-panel">
-    <div className="care-section-heading"><span className="feature-icon"><Banknote size={22} /></span><div><h2>Care costs, together.</h2><p>Bills and purchases from your selected sandbox account.</p></div><span className="neutral-pill">Nessie sandbox · no real funds</span></div>
+  return <section className="panel nessie-panel">
+    <div className="nessie-heading"><div><h2>Care costs</h2><p>Bills and purchases from your selected sandbox account.</p></div><span className="neutral-pill">Nessie sandbox · no real funds</span></div>
     {error && <p role="alert" className="error-text">{error}</p>}{message && <p role="status" className="small handoff-status"><Check size={16} />{message}</p>}
     {!data.configured && <div className="info-strip"><ShieldCheck size={17} /><p>Nessie is not configured. Add <code>NESSIE_API_KEY</code> to the server environment to connect the sandbox.</p></div>}
     {data.configured && !data.connected && <>
@@ -201,8 +205,8 @@ function FamilyCareCosts({ data, patientId, onRefresh }: { data: FamilyLedger; p
          : <EmptyState title="No sandbox accounts are available." description="Seed fictional test customers and accounts here. This sends test data only to the Nessie sandbox."><Button variant="primary" pending={busy === "seed"} disabled={busy.length > 0} onClick={() => void seedTestAccounts()}>{busy === "seed" ? "Creating test accounts…" : <><FlaskConical aria-hidden />Create fictional Nessie test accounts</>}</Button></EmptyState>}
       </>}
     {data.connected && data.connection && data.account && <>
-      <div className="nessie-balance-card"><div><span className="eyebrow">Linked sandbox account</span><strong>{data.connection.nickname}</strong><span>{data.account.type}</span></div><div className="nessie-balance"><span className="eyebrow">Mock balance</span><strong>{money(data.account.balance, "USD")}</strong></div><Button variant="secondary" onClick={() => void unlink()} disabled={busy.length > 0}><Unlink aria-hidden />Unlink</Button></div>
-        <p className="eyebrow nessie-subheading">Bills &amp; purchases</p>
+      <div className="nessie-balance-card"><div><span>Linked sandbox account</span><strong>{data.connection.nickname}</strong><span>{data.account.type}</span></div><div className="nessie-balance"><span>Mock balance</span><strong>{money(data.account.balance, "USD")}</strong></div><Button variant="secondary" onClick={() => void unlink()} disabled={busy.length > 0}><Unlink aria-hidden />Unlink</Button></div>
+        <h3>Bills &amp; purchases</h3>
       {allCosts.length ? <div className="nessie-cost-list">{allCosts.map((item) => {
         const existingShare = item.type === "transfer" ? undefined : sharedItems.get(`${item.type}:${item.id}`);
         const transfer = existingShare ? transferByShare.get(existingShare.id) : undefined;
@@ -217,12 +221,12 @@ function FamilyCareCosts({ data, patientId, onRefresh }: { data: FamilyLedger; p
             : <span className="neutral-pill">Sandbox transfer</span>} />;
       })}</div> : <EmptyState title="No bills or purchases found." description="This Nessie account has no mock care-cost activity yet." />}
       {!data.recipients?.length && <p className="small muted">No other Nessie sandbox accounts are available to receive a test contribution.</p>}
-       {data.transfers?.length ? <><p className="eyebrow nessie-subheading">Recent P2P sandbox transfers</p><div className="nessie-cost-list">{data.transfers.map((item) => <CostRow item={item} key={`transfer-${item.id}`} />)}</div></> : null}
-      <PrivacyNote editorial>Only share costs the account owner chooses. A purchase is not proof of care, and every transfer requires your confirmation.</PrivacyNote>
+       {data.transfers?.length ? <><h3>Recent P2P sandbox transfers</h3><div className="nessie-cost-list">{data.transfers.map((item) => <CostRow item={item} key={`transfer-${item.id}`} />)}</div></> : null}
+      <PrivacyNote>Only share costs the account owner chooses. A purchase is not proof of care, and every transfer requires your confirmation.</PrivacyNote>
     </>}
     <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
-       <DialogContent className="family-editorial-dialog" aria-labelledby="nessie-transfer-title" aria-describedby="nessie-transfer-description">
-      <DialogHeader><p className="eyebrow">Nessie sandbox · No real funds</p><DialogTitle id="nessie-transfer-title">Split this care cost?</DialogTitle></DialogHeader>
+       <DialogContent aria-labelledby="nessie-transfer-title" aria-describedby="nessie-transfer-description">
+      <DialogHeader><p>Nessie sandbox. No real funds.</p><DialogTitle id="nessie-transfer-title">Split this care cost?</DialogTitle></DialogHeader>
       {selectedShare && <p>{selectedShare.label} · {money(selectedShare.amount, "USD")}</p>}
       <label className="nessie-field">Recipient account<select value={recipientAccountId} onChange={(event) => setRecipientAccountId(event.target.value)}>{data.recipients?.map((recipient) => <option key={recipient.accountId} value={recipient.accountId}>{recipient.nickname}</option>)}</select></label>
       <label className="nessie-field">Sandbox contribution<input type="number" min="0.01" max={selectedShare?.amount} step="0.01" value={transferAmount} onChange={(event) => setTransferAmount(event.target.value)} /></label>

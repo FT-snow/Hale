@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
-import { ArrowRight, FlaskConical, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { AuthShell } from "./auth-shell";
 import { appMode } from "@/lib/app-mode";
 import { Button } from "./ui/button";
@@ -18,6 +18,7 @@ const appearance = {
     colorTextSecondary: "var(--muted)",
     fontFamily: "inherit",
     borderRadius: "var(--radius-control)",
+    fontSize: "1rem",
   },
   elements: {
     rootBox: "clerk-auth-root",
@@ -40,7 +41,7 @@ function LiveAuth({ signup, patient, termsAcceptedAt }: { signup: boolean; patie
   const { isLoaded, isSignedIn } = useAuth();
   const destination = patient ? "/patient/today" : "/signup/voice";
   if (!isLoaded) {
-    return <p role="status" className="muted">Opening a secure connection…</p>;
+    return <div className="auth-loading" role="status"><p className="muted">Opening a secure connection…</p><span aria-hidden /><span aria-hidden /><span aria-hidden /></div>;
   }
 
   if (isSignedIn) {
@@ -52,7 +53,6 @@ function LiveAuth({ signup, patient, termsAcceptedAt }: { signup: boolean; patie
 
     return (
       <div className="auth-signed-in">
-        <ShieldCheck size={28} />
         <h2>You’re signed in.</h2>
         <p className="muted">{nextStep}</p>
         <Button asChild variant="primary" size="lg"><Link href={signup ? destination : "/family/overview"}>
@@ -66,38 +66,34 @@ function LiveAuth({ signup, patient, termsAcceptedAt }: { signup: boolean; patie
   return signup
     ? termsAcceptedAt
       ? <SignUp path={patient ? "/signup/patient" : "/signup"} routing="path" signInUrl="/login" forceRedirectUrl={destination} appearance={appearance} unsafeMetadata={{ termsOfServiceVersion: TERMS_VERSION, termsOfServiceAcceptedAt: termsAcceptedAt }} />
-      : <p className="auth-terms-required" role="status">Agree to the Terms of Service above to continue creating your account.</p>
+      : <TermsRequired />
     : <SignIn path="/login" routing="path" signUpUrl="/signup" fallbackRedirectUrl="/family/overview" appearance={appearance} />;
 }
 
 function DemoAccess() {
-  return <div className="auth-setup-notice" role="status">
-    <FlaskConical aria-hidden size={24} />
-    <h2>Demo account is ready.</h2>
-    <p>Explore seeded fictional conversations, memories, appointments, medication notes, and care costs. Demo changes reset on reload; no live patient records or provider connections are used.</p>
-    <div className="button-group">
-      <Button asChild variant="primary"><Link href="/family/overview">Open family demo<ArrowRight aria-hidden /></Link></Button>
-      <Button asChild variant="secondary"><Link href="/patient/today">Open patient demo<ArrowRight aria-hidden /></Link></Button>
+  return <section className="auth-setup-notice" aria-labelledby="demo-access-title">
+    <h2 id="demo-access-title">Explore the demo</h2>
+    <p>Everything inside is made up: fictional conversations, memories, appointments, medication notes, and care costs. Demo changes reset on reload; no live patient records or provider connections are used.</p>
+    <div className="auth-demo-actions">
+      <Button asChild variant="primary" size="lg"><Link href="/family/overview">Open family demo<ArrowRight aria-hidden /></Link></Button>
+      <Button asChild variant="secondary" size="lg"><Link href="/patient/today">Open patient demo<ArrowRight aria-hidden /></Link></Button>
     </div>
-  </div>;
+  </section>;
 }
 
 export function AuthPage({ signup = false, patient = false }: { signup?: boolean; patient?: boolean }) {
   const live = appMode === "live";
   const [termsAcceptedAt, setTermsAcceptedAt] = useState<string | null>(null);
   const introDescription = !signup
-    ? "Log in to reconnect with the conversations, people, and little moments that matter."
+    ? "Log in to return to your conversations, people, and memories."
     : patient
-      ? "Create your own memory space. Keep the moments that matter close, and choose who can join your circle."
+      ? "Create your own memory space, and choose who can join your circle."
       : "Create your family account and help keep the moments that matter close.";
 
   return (
     <AuthShell signup={signup} patient={patient}>
       <div className="auth-intro">
-        <p className="eyebrow">{signup ? "A little closer, even from afar" : "A familiar place to return to"}</p>
-        <h1>
-          {signup ? <>Good memories.<br /><span>Better together.</span></> : <>Welcome back.<br /><span>Make yourself at home.</span></>}
-        </h1>
+        <h1>{signup ? <>Good memories, <span>together.</span></> : <>Welcome <span>back.</span></>}</h1>
         <p>{introDescription}</p>
       </div>
       {signup && (
@@ -107,34 +103,23 @@ export function AuthPage({ signup = false, patient = false }: { signup?: boolean
         </nav>
       )}
       {signup && <div className={styles.acceptance} role="group" aria-labelledby="terms-acceptance-label">
-        <div className={styles.acceptanceControl}>
+        <label className={styles.acceptanceControl} htmlFor={patient ? "patient-terms-acceptance" : "family-terms-acceptance"}>
           <input id={patient ? "patient-terms-acceptance" : "family-terms-acceptance"} type="checkbox" checked={termsAcceptedAt !== null} onChange={(event) => setTermsAcceptedAt(event.currentTarget.checked ? new Date().toISOString() : null)} />
-          <label id="terms-acceptance-label" htmlFor={patient ? "patient-terms-acceptance" : "family-terms-acceptance"}>I have read and agree to Hale’s Terms of Service.</label>
-        </div>
-        <Link href="/terms" target="_blank" rel="noreferrer">Read the Terms of Service<ArrowRight aria-hidden size={16} /></Link>
+          <span id="terms-acceptance-label">I have read and agree to Hale’s Terms of Service.</span>
+        </label>
+        <Link href="/terms" target="_blank" rel="noreferrer">Read the Terms of Service<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight aria-hidden /></Link>
       </div>}
+      {!live && signup && termsAcceptedAt === null && <TermsRequired />}
       {!live && (!signup || termsAcceptedAt !== null) && <DemoAccess />}
-      {live && signup && <LiveAuth signup patient={patient} termsAcceptedAt={termsAcceptedAt} />}
-      {live && !signup && <LoginPanel patient={patient} />}
+      {live && <LiveAuth signup={signup} patient={patient} termsAcceptedAt={termsAcceptedAt} />}
       <p className="auth-privacy">
-        <ShieldCheck size={15} />
+        <ShieldCheck aria-hidden />
         <span>{signup ? "Joining doesn’t grant access to anyone’s memories. Patient-space permission is always required." : "Your memories stay in your circle. Access is always permission-based."}</span>
       </p>
     </AuthShell>
   );
 }
 
-function LoginPanel({ patient }: { patient: boolean }) {
-  return (
-    <section className="auth-login-card" aria-label="Secure sign-in">
-      <header className="auth-login-card-heading">
-        <span className="auth-login-lock" aria-hidden="true"><LockKeyhole size={18} /></span>
-        <div>
-          <p className="eyebrow">Private account</p>
-          <h2>Sign in securely</h2>
-        </div>
-      </header>
-      <LiveAuth signup={false} patient={patient} termsAcceptedAt={null} />
-    </section>
-  );
+function TermsRequired() {
+  return <p className="auth-terms-required" role="status">Agree to the Terms of Service above to continue creating your account.</p>;
 }

@@ -3,12 +3,12 @@
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import type { Citation } from "@hale/contracts";
 import { dateLabel, isLocalDate, localDate, shiftDate } from "@hale/contracts/time";
 import { apiPath, useApiQuery } from "@/lib/api-client";
 import { useWorkspace } from "./providers";
-import { PageScrollReveal } from "./motion-primitives";
+import { PageEnter } from "./motion-primitives";
 import { ConversationList, EmptyState, MemoryCard, PageIntro, SectionHeading } from "./ui";
 import { Button } from "./ui/button";
 
@@ -63,29 +63,34 @@ export function CalendarView({ patient = false }: { patient?: boolean }) {
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-calendar-date="${focusDate}"]`)?.focus());
   }
 
-  return <PageScrollReveal>
-    <PageIntro eyebrow="" title={<>A day to <span className="heading-light">come back to.</span></>} description="Conversations, familiar voices, and little moments. All in one place." />
-    <div className="calendar-layout"><aside className="calendar-panel"><div className="calendar-heading"><h2>{dateLabel(monthStart, { weekday: undefined, month: "long", day: undefined, year: "numeric" })}</h2><div className="button-group"><Button variant="ghost" className="calendar-month-button" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft aria-hidden className="size-6" /><span>Previous month</span></Button><Button variant="ghost" className="calendar-month-button" onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight aria-hidden className="size-6" /><span>Next month</span></Button></div></div><div className="calendar-weekdays" aria-hidden>{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={index}>{day}</span>)}</div><div className="calendar-grid" role="group" aria-label="Choose a day. Use arrow keys to move between dates.">
-       {dates.map((date) => {
-         const count = recordingCounts.get(date) ?? 0;
-          return <Button key={date} type="button" variant="ghost" data-calendar-date={date} tabIndex={date === focused ? 0 : -1} aria-pressed={date === selected} aria-current={date === today ? "date" : undefined} aria-label={`${dateLabel(date, { year: "numeric" })}${count ? `, ${count} ${count === 1 ? "conversation" : "conversations"} recorded` : ", no recordings"}`} className={`calendar-day ${date.slice(0, 7) !== month ? "text-muted" : ""} ${date === selected ? "border-primary bg-surface-2" : "border-transparent"} ${date === today ? "ring-1 ring-border" : ""}`} onKeyDown={(event) => onGridKey(event, date)} onClick={() => select(date)} onFocus={() => setFocused(date)}><span>{Number(date.slice(-2))}</span>{count > 0 && <><i aria-hidden /><span className="calendar-day-count" aria-hidden="true">{count}</span></>}</Button>;
-       })}
-    </div><div className="calendar-legend"><span><i className="status-dot" />Has recordings</span><Button variant="ghost" onClick={() => { setMonth(today.slice(0, 7)); select(today); }}>Go to today</Button></div><p className="small muted calendar-timezone">Dates shown in {space.timezone.replaceAll("_", " ")}.{mode === "demo" && " Demo date: October 15, 2026."}</p><div className="calendar-note"></div></aside>
-       <section key={selected} className="day-timeline swap-in" aria-label={`Timeline for ${dateLabel(selected)}`}><div className="day-heading"><div><p className="eyebrow">{selected === today ? "Today’s timeline" : "A day in your memories"}</p><h2>{dateLabel(selected, { weekday: "long", month: "long", day: "numeric" })}</h2><p>{conversations.length} conversations · {memories.length} saved memories</p></div><Button asChild variant="secondary"><Link href={`${base}/ask?date=${selected}`}><Sparkles aria-hidden className="size-6" />Ask about this day</Link></Button></div>
+  return <PageEnter>
+    <PageIntro title={patient ? "Memories" : "Calendar"} description={patient ? "Choose a day to see what was saved." : "Choose a day to see its conversations and saved memories."} />
+    <div className="calendar-layout">
+      <section className="calendar-panel panel" aria-labelledby="calendar-month">
+        <div className="calendar-heading"><h2 id="calendar-month" aria-live="polite">{dateLabel(monthStart, { weekday: undefined, month: "long", day: undefined, year: "numeric" })}</h2><div><Button variant="secondary" size="icon" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft aria-hidden /></Button><Button variant="secondary" size="icon" onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight aria-hidden /></Button></div></div>
+        <div className="calendar-weekdays" aria-hidden>{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={index}>{day}</span>)}</div>
+        <div className="calendar-grid" role="group" aria-label="Choose a day. Use arrow keys to move between dates.">
+          {dates.map((date) => {
+            const count = recordingCounts.get(date) ?? 0;
+            return <button key={date} type="button" data-calendar-date={date} data-outside={date.slice(0, 7) !== month || undefined} data-recorded={count > 0 || undefined} tabIndex={date === focused ? 0 : -1} aria-pressed={date === selected} aria-current={date === today ? "date" : undefined} aria-label={`${dateLabel(date, { year: "numeric" })}${count ? `, ${count} ${count === 1 ? "conversation" : "conversations"} recorded` : ", no recordings"}`} onKeyDown={(event) => onGridKey(event, date)} onClick={() => select(date)} onFocus={() => setFocused(date)}>{Number(date.slice(-2))}</button>;
+          })}
+        </div>
+        <div className="calendar-legend"><span><i aria-hidden />Has recordings</span><Button variant="secondary" onClick={() => { setMonth(today.slice(0, 7)); select(today); }}>Go to today</Button></div>
+        <p className="small muted">Dates shown in {space.timezone.replaceAll("_", " ")}.{mode === "demo" && " Demo date: October 15, 2026."}</p>
+      </section>
+      <section key={selected} className="day-timeline" aria-labelledby="selected-day">
+        <div className="day-heading"><div><h2 id="selected-day">{selected === today && "Today, "}{dateLabel(selected, { weekday: "long", month: "long", day: "numeric" })}</h2><p className="muted">{conversations.length} {conversations.length === 1 ? "conversation" : "conversations"}, {memories.length} saved {memories.length === 1 ? "memory" : "memories"}</p></div>{!patient && <Button asChild variant="secondary"><Link href={`${base}/ask?date=${selected}`}><Sparkles aria-hidden />Ask about this day</Link></Button>}</div>
         {conversations.length ? <>
-          {dailySummary?.summary ? <div className="day-recap">
-             <p className="eyebrow">Nightly summary · {dailySummary.coverage === "partial" ? "Partial records" : "Processed records"}</p>
+          {dailySummary?.summary ? <div className="day-recap panel">
+            <h3>Nightly summary</h3>
             <p>{dailySummary.summary}</p>
-            <span className="small muted">Generated from {dailySummary.citations.length} cited transcript turns. Open a citation to review the original words.</span>
-            {dailySummary.citations.length > 0 && <div className="citation-list">{dailySummary.citations.slice(0, 4).map((citation) => <Link key={citation.turnId} href={`${base}/conversations/${citation.conversationId}#${citation.turnId}`} className="citation"><span><strong>{citation.label}</strong><span>“{citation.excerpt}”</span></span><ArrowRight size={15} /></Link>)}</div>}
-          </div> : <div className="day-recap">
-             <p className="eyebrow">Available day notes {mode === "demo" ? "· Extractive demo" : ""}</p>
-            <p>{memories.length ? memories.map((memory) => memory.text).join(" ") : "Audio has been uploaded but is not yet processed. A recap will need transcript evidence."}</p>
-            <span className="small muted">{dailySummary?.state === "queued" || dailySummary?.state === "processing" ? "The nightly summary is being prepared." : "No nightly summary is available for this date yet."} Available notes describe recorded evidence, not the whole day.</span>
-          </div>}
-           <div className="timeline-memories">{memories.map((memory) => <MemoryCard key={memory.id} memory={memory} base={base} />)}</div><SectionHeading title={patient ? "The original conversations" : <>The original <em>conversations</em></>} /><ConversationList conversations={conversations} base={base} compact />
-        </> : <EmptyState title="Nothing recorded on this day." description="That doesn’t mean nothing happened. Choose a day with a dot to explore the memories available."><Link href={patient ? "/patient/today" : "/family/overview"} className="text-link">Back to today<ArrowRight size={16} /></Link></EmptyState>}
+            <p className="small muted">{dailySummary.coverage === "partial" ? "Partial records. " : ""}Generated from {dailySummary.citations.length} cited transcript turns. Open a citation to review the original words.</p>
+            {dailySummary.citations.length > 0 && <div className="citation-list">{dailySummary.citations.slice(0, 4).map((citation) => <Link key={citation.turnId} href={`${base}/conversations/${citation.conversationId}#${citation.turnId}`} className="citation"><span><strong>{citation.label}</strong><span>“{citation.excerpt}”</span></span><ChevronRight aria-hidden /></Link>)}</div>}
+          </div> : <p className="info-strip">{memories.length ? "" : "Audio has been uploaded but is not yet processed. A recap will need transcript evidence. "}{dailySummary?.state === "queued" || dailySummary?.state === "processing" ? "The nightly summary is being prepared." : "No nightly summary is available for this date yet."} Available notes describe recorded evidence, not the whole day.</p>}
+          {memories.length > 0 && <section aria-labelledby="day-memories"><SectionHeading id="day-memories" title="Saved memories" /><ul className="memory-list panel">{memories.map((memory) => <li key={memory.id}><MemoryCard memory={memory} base={base} /></li>)}</ul></section>}
+          <section aria-labelledby="day-conversations"><SectionHeading id="day-conversations" title="Conversations" /><div className="panel"><ConversationList conversations={conversations} base={base} /></div></section>
+        </> : <EmptyState title="Nothing recorded on this day." description="That doesn’t mean nothing happened. Choose a day with a dot to explore the memories available.">{selected !== today && <Button variant="secondary" onClick={() => select(today)}>Go to today</Button>}</EmptyState>}
       </section>
     </div>
-  </PageScrollReveal>;
+  </PageEnter>;
 }

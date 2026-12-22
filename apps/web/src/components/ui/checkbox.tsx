@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export const Checkbox = forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>>(function Checkbox({ className, ...props }, ref) {
   return <CheckboxPrimitive.Root
     ref={ref}
-    className={cn("peer inline-grid size-6 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:border-primary data-[state=checked]:bg-primary", className)}
+    className={cn("peer inline-grid size-6 shrink-0 place-items-center rounded-md border-2 border-control-border bg-surface text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:border-primary data-[state=checked]:bg-primary", className)}
     {...props}
   >
     <CheckboxPrimitive.Indicator className="grid place-items-center"><Check aria-hidden className="size-4" strokeWidth={2.5} /></CheckboxPrimitive.Indicator>

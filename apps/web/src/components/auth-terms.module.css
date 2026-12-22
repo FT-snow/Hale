@@ -1,8 +1,8 @@
 .acceptance {
   display: grid;
   gap: .45rem;
-  border: 1px solid var(--family-hairline);
-  border-radius: var(--family-radius-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   margin-block: 1rem;
   padding: .9rem 1rem;
   background: var(--surface);
@@ -11,19 +11,20 @@
 .acceptanceControl {
   display: flex;
   align-items: flex-start;
-  gap: .7rem;
+  gap: .75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
 }
 
 .acceptanceControl > input {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.6rem;
+  height: 1.6rem;
   flex: 0 0 auto;
   accent-color: var(--primary);
-  margin: .15rem 0 0;
+  margin: 0;
 }
 
-.acceptanceControl > label {
-  font-size: .95rem;
+.acceptanceControl > span {
   font-weight: 600;
   line-height: 1.5;
 }
@@ -31,7 +32,7 @@
 .acceptance > a {
   display: inline-flex;
   width: fit-content;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   align-items: center;
   gap: .4rem;
   color: var(--primary);

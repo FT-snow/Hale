@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Libre_Baskerville } from "next/font/google";
+import { Inter, Libre_Baskerville, Newsreader } from "next/font/google";
 import { AppThemeProvider } from "@/components/appearance";
 import { AppProviders } from "@/components/providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const newsreader = Newsreader({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-newsreader", display: "swap" });
 const libreBaskervilleItalic = Libre_Baskerville({
   weight: "400",
   style: "italic",
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${libreBaskervilleItalic.variable}`}
+      className={`${inter.variable} ${newsreader.variable} ${libreBaskervilleItalic.variable}`}
     >
       <body><AppThemeProvider><AppProviders>{children}</AppProviders></AppThemeProvider></body>
     </html>

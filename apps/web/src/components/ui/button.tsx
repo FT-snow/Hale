@@ -7,14 +7,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-control text-center font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-6 [&_svg]:shrink-0",
+  "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-control text-center font-semibold transition-colors duration-150 hover:no-underline disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-muted [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "border border-primary bg-primary text-primary-foreground hover:brightness-[.96]",
-        secondary: "border border-border bg-surface text-text hover:bg-surface-2",
-        ghost: "border border-transparent bg-transparent text-text hover:bg-surface-2",
-        destructive: "border border-danger bg-danger text-danger-foreground hover:brightness-[.96]",
+        primary: "border border-primary bg-primary text-primary-foreground hover:brightness-125",
+        secondary: "border border-control-border bg-surface text-text hover:bg-surface-2",
+        ghost: "border border-transparent bg-transparent text-text hover:bg-surface-2 disabled:border-transparent disabled:bg-transparent",
+        destructive: "border border-danger bg-danger text-danger-foreground hover:brightness-110",
       },
       size: {
         md: "min-h-11 px-4 py-2 text-base",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Check } from "lucide-react";
+import { Bell } from "lucide-react";
 import { apiPath, apiRequest, useApiQuery } from "@/lib/api-client";
 import { useWorkspace } from "./providers";
 import { Button } from "./ui/button";
@@ -24,13 +24,13 @@ export function CareReminderControl({ patient = false }: { patient?: boolean }) 
   const [problem, setProblem] = useState("");
 
   if (!patient) return null;
-  if (mode === "demo") return <div className="info-strip"><Bell size={17} /><p>Demo reminders are examples only. Enable real notifications in live mode.</p></div>;
+  if (mode === "demo") return <p className="info-strip">Demo reminders are examples only. Enable real notifications in live mode.</p>;
 
   async function enable() {
     setBusy(true); setProblem(""); setMessage("");
     try {
-      if (!data?.configured || !data.publicKey) throw new Error("PWA push is not configured on the server. Add the VAPID public and private keys.");
-      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("This browser does not support PWA push notifications. On iPhone, install Hale to the Home Screen and use iOS 16.4 or later.");
+      if (!data?.configured || !data.publicKey) throw new Error("Reminders aren’t set up for this Hale service yet.");
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("This browser does not support notifications. On iPhone, install Hale to the Home Screen and use iOS 16.4 or later.");
       const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
       if (permission !== "granted") throw new Error("Allow notifications in browser settings to receive reminders.");
       const registration = await navigator.serviceWorker.ready;
@@ -58,10 +58,10 @@ export function CareReminderControl({ patient = false }: { patient?: boolean }) 
     finally { setBusy(false); }
   }
 
-  return <section className="care-reminder-control">
-    <div><span className="feature-icon"><Bell size={18} /></span><div><strong>Medication and appointment reminders</strong><p>Notifications are sent to this device for saved schedules you can access.</p></div></div>
-    {data?.configured ? <Button type="button" variant={data.subscribed ? "secondary" : "primary"} pending={busy} onClick={() => void (data.subscribed ? disable() : enable())}>{busy ? "Updating…" : data.subscribed ? <><Check aria-hidden />Reminders enabled · turn off</> : <><Bell aria-hidden />Enable PWA reminders</>}</Button>
-      : <span className="small muted">Configure the WEB_PUSH_VAPID_PUBLIC_KEY, WEB_PUSH_VAPID_PRIVATE_KEY, and WEB_PUSH_VAPID_SUBJECT server settings to enable alerts.</span>}
+  return <section className="panel care-action">
+    <div><h2>Reminders on this device</h2><p>Notifications are sent to this device for saved schedules you can access.</p></div>
+    {data?.configured ? <Button type="button" variant={data.subscribed ? "secondary" : "primary"} pending={busy} onClick={() => void (data.subscribed ? disable() : enable())}>{busy ? "Updating…" : data.subscribed ? <>Turn off reminders</> : <><Bell aria-hidden />Turn on reminders</>}</Button>
+      : data && <p className="muted">Reminders aren’t set up for this Hale service yet. Ask the person who manages it.</p>}
     {error && <p className="small error-text" role="alert">Reminder settings could not be loaded.</p>}
     {problem && <p className="small error-text" role="alert">{problem}</p>}
     {message && <p className="small handoff-status" role="status">{message}</p>}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Plus, Trash2, X } from "lucide-react";
 import { apiPath, apiRequest, useApiQuery } from "@/lib/api-client";
 import { useWorkspace } from "./providers";
 import { EmptyState } from "./ui";
@@ -10,6 +10,7 @@ import { canCreateCareRecord, hasSpaceCapability } from "@/lib/ui-permissions";
 import { Switch } from "./ui/switch";
 import { useToast } from "./ui/toast-provider";
 import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 
 type CareRecordResponse = { items: CareRecord[] };
@@ -20,7 +21,7 @@ const config: Record<CareRecordType, { label: string; heading: string; add: stri
   ride: { label: "Rides", heading: "Ride records", add: "Add a ride", detailLabel: "Pickup and destination", detailPlaceholder: "Pickup → destination, ride provider, or receipt details", read: "rides:prepare", create: "rides:prepare" },
   appointment: { label: "Appointments", heading: "Appointment records", add: "Add an appointment", detailLabel: "Clinic or location", detailPlaceholder: "Clinic, provider, location, or reminder", read: "appointments:book", create: "appointments:book" },
   medication: { label: "Medication records", heading: "Medication records", add: "Add a medication record", detailLabel: "Recorded instructions or note", detailPlaceholder: "Enter information exactly as it appears on your source. This is a record, not medication advice.", read: "medications:read", create: "medications:record" },
-  care_cost: { label: "Care costs", heading: "Manually recorded care costs", add: "Add a care cost", detailLabel: "Merchant or provider", detailPlaceholder: "Clinic, pharmacy, transport provider, or other merchant", read: "memories:read", create: "sharing:manage" },
+  care_cost: { label: "Care costs", heading: "Costs you added", add: "Add a care cost", detailLabel: "Merchant or provider", detailPlaceholder: "Clinic, pharmacy, transport provider, or other merchant", read: "memories:read", create: "sharing:manage" },
 };
 
 function formatWhen(value: number | null, timezone: string) {
@@ -64,6 +65,8 @@ export function CareRecordsPanel({ type }: { type: CareRecordType }) {
   const path = apiPath("care/records", { patientId: space.id, type, refresh: String(revision) });
   const { data, error, isLoading } = useApiQuery<CareRecordResponse>(path, mode === "live" && canRead, 15_000);
   const [showForm, setShowForm] = useState(false);
+  const [removing, setRemoving] = useState<CareRecord | null>(null);
+  const headingId = `care-records-${type}`;
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [medicationFrequency, setMedicationFrequency] = useState("daily");
@@ -124,8 +127,8 @@ export function CareRecordsPanel({ type }: { type: CareRecordType }) {
   }
 
   const items = mode === "demo" ? careRecords.filter((record) => record.type === type && record.source !== "nessie_demo") : data?.items ?? [];
-  return <section className="care-records-panel">
-     <div className="care-records-heading"><div><p className="eyebrow">Your records</p><h3>{settings.heading}</h3></div>{canCreate && <Button type="button" variant="secondary" onClick={() => setShowForm((value) => !value)}><Plus aria-hidden />{showForm ? "Close form" : settings.add}</Button>}</div>
+  return <section className="panel care-records-panel" aria-labelledby={headingId}>
+     <div className="section-heading"><h2 id={headingId}>{settings.heading}</h2>{canCreate && <Button type="button" variant={showForm ? "secondary" : "primary"} aria-expanded={showForm} onClick={() => setShowForm((value) => !value)}>{showForm ? <X aria-hidden /> : <Plus aria-hidden />}{showForm ? "Close form" : settings.add}</Button>}</div>
     {mode === "live" && !canRead && <p className="small muted">Your account does not have permission to read these records.</p>}
     {mode === "live" && error && <p className="small error-text" role="alert">Records could not be loaded. Check your connection and permission.</p>}
     {mode === "live" && isLoading && canRead && <p className="small muted" role="status">Loading records…</p>}
@@ -140,21 +143,29 @@ export function CareRecordsPanel({ type }: { type: CareRecordType }) {
         <label>Schedule<select name="recurrence" value={medicationFrequency} onChange={(event) => setMedicationFrequency(event.target.value)}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="as_needed">As needed · no automatic reminders</option><option value="none">Record only · no repeating schedule</option></select></label>
         {medicationFrequency === "weekly" && <div className="care-reminder-days"><span>Reminder days · Sunday first</span><ToggleGroup type="multiple" value={reminderDays.map(String)} onValueChange={(values) => setReminderDays(values.map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day < 7).sort((a, b) => a - b))} className="care-reminder-day-options" aria-label="Reminder days">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => <ToggleGroupItem key={day} value={String(index)} aria-label={day}>{day}</ToggleGroupItem>)}</ToggleGroup>{reminderDays.map((day) => <input key={day} type="hidden" name="reminderDays" value={day} />)}</div>}
         {(medicationFrequency === "daily" || medicationFrequency === "weekly") && <label>Time(s), 24-hour clock, comma-separated<input name="reminderTimes" placeholder="08:00, 20:00" /></label>}
-        {(medicationFrequency === "daily" || medicationFrequency === "weekly") && <label className="check-label"><Switch name="remindersEnabled" /><span>Send a PWA notification at these times when this device has reminders enabled.</span></label>}
+        {(medicationFrequency === "daily" || medicationFrequency === "weekly") && <label className="check-label"><Switch name="remindersEnabled" /><span>Send a notification at these times when this device has reminders enabled.</span></label>}
       </>}
-      {type === "appointment" && <><label className="check-label"><Switch name="remindersEnabled" /><span>Send PWA appointment reminders when notifications are enabled.</span></label><label>Reminder offsets (minutes before, comma-separated)<input name="reminderOffsets" defaultValue="1440, 60" /></label></>}
+      {type === "appointment" && <><label className="check-label"><Switch name="remindersEnabled" /><span>Send appointment reminders when notifications are enabled.</span></label><label>Remind this many minutes before (1440 is one day; separate with commas)<input name="reminderOffsets" defaultValue="1440, 60" /></label></>}
       {(type === "care_cost" || type === "ride") && <div className="care-record-money"><label>{type === "care_cost" ? "Amount" : "Estimated or paid amount (optional)"}<input name="amount" type="number" min="0" step="0.01" required={type === "care_cost"} /></label><label>Currency<select name="currency" defaultValue="USD"><option value="USD">USD</option><option value="CAD">CAD</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label></div>}
       {type === "medication" && <p className="small muted">This stores your entry only. It does not validate a prescription, provide dosing advice, or confirm that a dose was taken.</p>}
       {errorMessage && <p className="small error-text" role="alert">{errorMessage}</p>}
        <Button variant="primary" disabled={busy}>{busy ? "Saving…" : "Save record"}</Button>
     </form>}
-    {items.length ? <div className="care-record-list">{items.map((item) => <article className="care-record-row" key={item.id}>
-      <div><strong>{item.title}</strong><span>{formatWhen(item.scheduledAt, space.timezone)}{item.type === "medication" && item.recurrence !== "none" ? ` · ${item.recurrence}${item.reminderTimes.length ? ` at ${item.reminderTimes.join(", ")}` : ""}` : ""}{item.remindersEnabled ? " · Hale reminders on" : ""}{item.source !== "manual" && item.source !== "demo" ? ` · ${item.source}` : ""}</span>{item.details && <p>{item.details}</p>}</div>
-      {item.amount !== null && <strong className="care-record-amount">{formatMoney(item.amount, item.currency)}</strong>}
-      {(item.type === "medication" || item.type === "appointment") && item.scheduledAt && <a className="text-link care-apple-reminder" href={appleReminderHref(item)}><ArrowUpRight size={14} />Add to Apple Reminders</a>}
-       {item.canDelete && <Button type="button" variant="secondary" className="icon-button" disabled={busy} aria-label={`Remove ${item.title}`} data-visible-label="Remove" onClick={() => void remove(item)}><Trash2 aria-hidden /></Button>}
-    </article>)}</div> : !isLoading && (mode === "demo" || canRead) && <EmptyState title={`No ${settings.label.toLowerCase()} yet.`} description={`Use “${settings.add}” to add one to this patient space.`} />}
+    {items.length ? <ul className="care-record-list">{items.map((item) => <li className="care-record-row" key={item.id}>
+      <div className="care-record-copy"><h3>{item.title}</h3><p>{formatWhen(item.scheduledAt, space.timezone)}{item.type === "medication" && item.recurrence !== "none" ? `, ${item.recurrence === "as_needed" ? "as needed" : item.recurrence}${item.reminderTimes.length ? ` at ${item.reminderTimes.join(", ")}` : ""}` : ""}</p>{item.details && <p className="muted">{item.details}</p>}{(item.remindersEnabled || (item.source !== "manual" && item.source !== "demo")) && <p className="muted">{[item.remindersEnabled ? "Hale reminders on" : "", item.source === "medication_pdf" ? "Added from a PDF" : item.source !== "manual" && item.source !== "demo" ? item.source : ""].filter(Boolean).join(". ")}</p>}</div>
+      {item.amount !== null && (item.amount > 0 || item.type === "care_cost") && <strong className="care-record-amount">{formatMoney(item.amount, item.currency)}</strong>}
+      {(item.canDelete || ((item.type === "medication" || item.type === "appointment") && item.scheduledAt)) && <div className="care-record-actions">
+        {(item.type === "medication" || item.type === "appointment") && item.scheduledAt && <a className="text-link" href={appleReminderHref(item)}>Add to Apple Reminders<ArrowUpRight aria-hidden /></a>}
+        {item.canDelete && <Button type="button" variant="ghost" disabled={busy} aria-label={`Remove ${item.title}`} onClick={() => setRemoving(item)}><Trash2 aria-hidden />Remove</Button>}
+      </div>}
+    </li>)}</ul> : !isLoading && !error && (mode === "demo" || canRead) && <EmptyState title={`No ${settings.label.toLowerCase()} yet.`} description={canCreate ? `Use “${settings.add}” to add one to this patient space.` : "Nothing has been added to this patient space."} />}
     {(type === "medication" || type === "appointment") && <details className="apple-shortcut-help"><summary>Add reminders to Apple Reminders</summary><p>Create a Shortcut named <strong>Hale Add Reminder</strong> that accepts Text, uses “Get Dictionary from Input,” then “Add New Reminder” with the title, notes, and dueAt values. Hale passes the schedule details to that shortcut; it only creates reminders and never reads existing Apple Reminders.</p></details>}
     {errorMessage && !showForm && <p className="small error-text" role="alert">{errorMessage}</p>}
+    <Dialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Remove “{removing?.title}”?</DialogTitle><DialogDescription>This deletes the record from Hale. It does not cancel an appointment or ride, or change a prescription.</DialogDescription></DialogHeader>
+        <DialogFooter><Button variant="secondary" onClick={() => setRemoving(null)}>Keep it</Button><Button variant="destructive" onClick={() => { const item = removing; setRemoving(null); if (item) void remove(item); }}>Remove record</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
   </section>;
 }

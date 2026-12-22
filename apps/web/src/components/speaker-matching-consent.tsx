@@ -56,8 +56,9 @@ export function SpeakerMatchingConsent({ patientId, patient = false, demo = fals
   const { data, error: loadError, isLoading } = useApiQuery<VoiceManagementStatus>(path, !demo);
   const addProfileLink = <Link className="text-link voice-profile-add" href={patient ? "/patient/people#family-invitations" : "/family/people#family-invitations"}>Add a family profile<UserPlus size={16} /></Link>;
 
-  if (demo) return <section className="settings-card voice-profile-settings">
-    <div className="icon-label"><AudioLines size={21} /><h2>Family voice profiles</h2></div>
+  if (demo) return <section className="panel settings-card voice-profile-settings">
+    <h2>Family voice profiles</h2>
+    <p>A voice profile helps Hale put names to the people in a recording. It is optional, and each person agrees for themselves. No voice profiles are used in this demo.</p>
     {addProfileLink}
   </section>;
 
@@ -73,8 +74,8 @@ export function SpeakerMatchingConsent({ patientId, patient = false, demo = fals
     } finally { setBusy(false); }
   }
 
-  return <section className="settings-card voice-profile-settings">
-    <div className="icon-label"><AudioLines size={21} /><h2>Family voice profiles</h2></div>
+  return <section className="panel settings-card voice-profile-settings">
+    <h2>Family voice profiles</h2>
     <p>Each person’s account profile is automatically connected to their person card when they join this space. Enrollment is account-wide; matching consent is managed separately for each patient space.</p>
     {addProfileLink}
     {loadError && <p role="alert" className="error-text">Voice profile status is unavailable.</p>}

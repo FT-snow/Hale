@@ -2,63 +2,38 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ChevronRight, LoaderCircle } from "lucide-react";
-import { Button } from "./ui/button";
+import { ArrowLeft, ChevronRight, LoaderCircle } from "lucide-react";
 
-export function PatientIconBox({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`patient-icon-box ${className}`.trim()} aria-hidden="true">{children}</span>;
-}
-
-export function PatientTileLink({
-  href,
-  icon,
-  title,
-  description,
-  className = "",
-  onClick,
-  id,
-  ariaCurrent,
-}: {
+export function PatientTileLink({ href, icon, title, description, onClick, ariaCurrent }: {
   href: string;
   icon: ReactNode;
   title: string;
   description?: string;
-  className?: string;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
-  id?: string;
   ariaCurrent?: "page" | undefined;
 }) {
-  return <Link id={id} href={href} onClick={onClick} aria-current={ariaCurrent} className={`patient-box-tile patient-tile-link ${className}`.trim()}>
-    <PatientIconBox>{icon}</PatientIconBox>
+  return <Link href={href} onClick={onClick} aria-current={ariaCurrent} className="patient-tile">
+    <span className="patient-tile-icon" aria-hidden>{icon}</span>
     <span className="patient-tile-copy"><strong>{title}</strong>{description && <span>{description}</span>}</span>
-    <ChevronRight className="patient-tile-arrow" aria-hidden />
+    <ChevronRight className="row-chevron" aria-hidden />
   </Link>;
 }
 
-export function PatientTileButton({
-  icon,
-  title,
-  description,
-  onClick,
-  className = "",
-  disabled = false,
-  pending = false,
-}: {
+export function PatientTileButton({ icon, title, description, onClick, pending = false, expanded }: {
   icon: ReactNode;
   title: string;
   description?: string;
   onClick: () => void;
-  className?: string;
-  disabled?: boolean;
   pending?: boolean;
+  expanded?: boolean;
 }) {
-  return <Button type="button" variant="secondary" onClick={onClick} disabled={disabled || pending} aria-busy={pending || undefined} className={`patient-box-tile patient-tile-button ${className}`.trim()}>
-    <PatientIconBox>{pending ? <LoaderCircle aria-hidden className="patient-pending-spinner" /> : icon}</PatientIconBox>
+  return <button type="button" onClick={onClick} disabled={pending} aria-busy={pending || undefined} aria-expanded={expanded} className="patient-tile">
+    <span className="patient-tile-icon" aria-hidden>{pending ? <LoaderCircle className="animate-spin" /> : icon}</span>
     <span className="patient-tile-copy"><strong>{pending ? "Opening…" : title}</strong>{description && <span>{description}</span>}</span>
-    <ArrowRight className="patient-tile-arrow" aria-hidden />
-  </Button>;
+    <ChevronRight className="row-chevron" aria-hidden />
+  </button>;
 }
 
-export function PatientBackLink({ href, onClick }: { href: string; onClick?: React.MouseEventHandler<HTMLAnchorElement> }) {
-  return <Link className="patient-back-button" href={href} onClick={onClick}><ArrowLeft aria-hidden />Back</Link>;
+export function PatientBackLink({ href, label }: { href: string; label: string }) {
+  return <Link className="patient-back" href={href}><ArrowLeft aria-hidden />{label}</Link>;
 }

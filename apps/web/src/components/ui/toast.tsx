@@ -12,7 +12,7 @@ export const ToastViewport = forwardRef<ElementRef<typeof ToastPrimitive.Viewpor
 ToastViewport.displayName = "ToastViewport";
 
 export const Toast = forwardRef<ElementRef<typeof ToastPrimitive.Root>, ComponentPropsWithoutRef<typeof ToastPrimitive.Root>>(function Toast({ className, ...props }, ref) {
-  return <ToastPrimitive.Root ref={ref} data-slot="toast" className={cn("grid gap-1 rounded-xl border border-border bg-surface p-4 text-text shadow-soft data-[state=open]:animate-in data-[state=closed]:animate-out", className)} {...props} />;
+  return <ToastPrimitive.Root ref={ref} data-slot="toast" className={cn("grid gap-1 rounded-card border border-border bg-surface p-4 text-text shadow-soft data-[state=open]:animate-in data-[state=closed]:animate-out", className)} {...props} />;
 });
 Toast.displayName = "Toast";
 

@@ -3,8 +3,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import { ChevronRight, Contrast, Moon, Sun } from "lucide-react";
-import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { SegmentedControl, type SegmentOption } from "./ui/segmented-control";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
@@ -157,7 +155,7 @@ function AppearancePanel({ compact = false, patient = false }: { compact?: boole
   </div>;
 }
 
-export function AppearanceMenu({ editorial = false, patient = false, editorialFontClass = "", patientFontClass = "" }: { editorial?: boolean; patient?: boolean; editorialFontClass?: string; patientFontClass?: string }) {
+export function AppearanceMenu({ patient = false }: { patient?: boolean }) {
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -167,30 +165,24 @@ export function AppearanceMenu({ editorial = false, patient = false, editorialFo
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-  const editorialClass = editorial ? " family-display-surface" : "";
-  const patientClass = patient ? " patient-display-tile" : "";
-  const portalFontClass = editorial ? editorialFontClass : patient ? patientFontClass : "";
-  const trigger = <Button type="button" variant="ghost" size="md" className={`display-trigger${editorialClass}${patientClass}`}>{patient ? <><span className="patient-icon-box"><Contrast aria-hidden /></span><span className="patient-tile-copy"><strong>Display</strong><span>Color, text &amp; motion</span></span><ChevronRight aria-hidden /></> : <><Contrast aria-hidden className="size-6" /><span>Display</span></>}</Button>;
+  const trigger = patient ? <button type="button" className="patient-tile"><span className="patient-tile-icon" aria-hidden><Contrast /></span><span className="patient-tile-copy"><strong>Text size and colors</strong><span>Make Hale easier to read</span></span><ChevronRight className="row-chevron" aria-hidden /></button> : <button type="button" className="masthead-link display-trigger"><Contrast aria-hidden /><span>Display</span></button>;
   if (mobile) return <Sheet open={open} onOpenChange={setOpen}>
     <SheetTrigger asChild>{trigger}</SheetTrigger>
-    <SheetContent side="bottom" className={`display-sheet${editorial ? " family-display-sheet" : ""}${patient ? " patient-display-sheet" : ""} ${portalFontClass}`}>
+    <SheetContent side="bottom">
       <SheetHeader><SheetTitle>Display &amp; accessibility</SheetTitle><SheetDescription>{patient ? "Choose colors, text size, button size, and motion preferences." : "Choose colors, text size, and motion preferences."}</SheetDescription></SheetHeader>
       <AppearancePanel patient={patient} />
     </SheetContent>
   </Sheet>;
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-    <PopoverContent className={`display-popover${editorial ? " family-display-popover" : ""}${patient ? " patient-display-popover" : ""} ${portalFontClass}`}><AppearancePanel compact patient={patient} /></PopoverContent>
+    <PopoverContent aria-label="Display and accessibility"><AppearancePanel compact patient={patient} /></PopoverContent>
   </Popover>;
 }
 
 export function AppearanceSettings({ patient = false }: { patient?: boolean }) {
-  const { textSize } = useAppearancePreferences();
-  const selectedSize = sizeOptions.find((size) => size.value === textSize)?.label ?? "Default";
-  return <Card className="appearance-settings">
-    <CardHeader><CardTitle>Appearance &amp; accessibility</CardTitle><CardDescription>{patient ? "Adjust colors, text, button size, and motion to make Hale easier to use." : "Adjust the colors and text size to make Hale easier to use."}</CardDescription></CardHeader>
-    <CardContent className="appearance-settings-content">
-      <AppearancePanel patient={patient} />
-    </CardContent>
-  </Card>;
+  return <section className="panel settings-card">
+    <h2>Appearance &amp; accessibility</h2>
+    <p>{patient ? "Adjust colors, text, button size, and motion to make Hale easier to use." : "Adjust the colors and text size to make Hale easier to use."}</p>
+    <AppearancePanel patient={patient} />
+  </section>;
 }

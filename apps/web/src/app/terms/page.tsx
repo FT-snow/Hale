@@ -13,7 +13,6 @@ export default function TermsPage() {
     <Link className={styles.backLink} href="/signup"><ArrowLeft aria-hidden size={18} />Back to sign up</Link>
     <article className={styles.document}>
       <header className={styles.header}>
-        <p className="eyebrow">Hale · Service terms</p>
         <h1>Terms of Service</h1>
         <p className={styles.effectiveDate}>Effective October 18, 2026</p>
         <p className={styles.lead}>These terms explain how you may use Hale’s personal memory-support tools for patients and families. Please read them before creating an account.</p>

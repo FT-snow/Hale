@@ -84,11 +84,12 @@ export function MedicationPdfImport() {
   }
 
   if (!canCreate) return <p className="small muted">Ask the patient-space administrator for medication read and record permissions to upload medication documents.</p>;
+  if (mode === "demo") return <section className="panel medication-pdf-import"><h2>Import medication records from a PDF</h2><p>PDF import is turned off in this demo. In a live account, Hale prepares drafts from a PDF and you review every field before saving.</p></section>;
 
 
-  return <section className="medication-pdf-import">
-    <div className="care-records-heading"><div><p className="eyebrow">Medication document</p><h3>Import from PDF</h3></div><span className="neutral-pill">Review before saving</span></div>
-    <p className="small muted">The PDF is not stored. Text or page images are sent to an online document-reading service only after you opt in; review every draft before saving it.</p>
+  return <section className="panel medication-pdf-import" aria-labelledby="pdf-import-title">
+    <h2 id="pdf-import-title">Import medication records from a PDF</h2>
+    <p>The PDF is not stored. Text or page images are sent to an online document-reading service only after you opt in; review every draft before saving it.</p>
     <form className="care-record-form" onSubmit={(event) => { event.preventDefault(); void extract(); }}>
       <label>Medication record PDF<input type="file" accept="application/pdf,.pdf" required onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
       <SwitchField id="medication-pdf-online-extraction" className="medication-extraction-consent" checked={consent} onCheckedChange={setConsent} label="Allow online extraction" description="Selected text or page images will be sent to prepare a draft. You can review it before saving." />
@@ -96,9 +97,9 @@ export function MedicationPdfImport() {
       {message && <p role="status" className="small handoff-status"><Check size={15} />{message}</p>}
        <Button variant="primary" size="lg" pending={busy || saving} disabled={!file || !consent || saving}>{busy ? "Reading PDF…" : "Extract medication drafts"}<FileUp aria-hidden /></Button>
     </form>
-    {proposals.length > 0 && <div className="medication-import-proposals"><div className="care-records-heading"><div><p className="eyebrow">Drafts · Not saved</p><h3>Review extracted fields</h3></div><Button type="button" variant="primary" pending={saving} onClick={() => void saveApproved()}>{saving ? "Saving…" : "Save reviewed records"}</Button></div>
+    {proposals.length > 0 && <div className="medication-import-proposals"><div className="section-heading"><h3>Drafts to review, not saved yet</h3><Button type="button" variant="primary" pending={saving} onClick={() => void saveApproved()}>{saving ? "Saving…" : "Save reviewed records"}</Button></div>
       {proposals.map((item, index) => <article className="medication-import-row" key={`${index}-${item.name}`}>
-         <div className="care-records-heading"><strong>{item.name || "Unnamed medication"}</strong><Button type="button" variant="secondary" size="md" aria-label={`Remove ${item.name} draft`} disabled={saving} onClick={() => setProposals((items) => items.filter((_, itemIndex) => itemIndex !== index))}><Trash2 aria-hidden />Remove</Button></div>
+         <div className="section-heading"><strong>{item.name || "Unnamed medication"}</strong><Button type="button" variant="secondary" size="md" aria-label={`Remove ${item.name} draft`} disabled={saving} onClick={() => setProposals((items) => items.filter((_, itemIndex) => itemIndex !== index))}><Trash2 aria-hidden />Remove</Button></div>
         <div className="medication-import-fields">
           <label>Name<input value={item.name} onChange={(event) => update(index, { name: event.target.value })} maxLength={120} /></label>
           <label>Strength as printed<input value={item.strength} onChange={(event) => update(index, { strength: event.target.value })} maxLength={120} /></label>
